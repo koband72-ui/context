@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="uk" style="background-color:#0A0A0A; color:#F5F5F5;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="apple-mobile-web-app-title" content="CONTEXT" />
+  <link id="app-icon-link" rel="icon" type="image/png" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="512x512" />
+  <script>
+    // Immediate high-res 512x512 solid square CX icon generation before Safari snapshots the page
+    function createGeometricCXIcon(variant) {
+      try {
+        var size = 512;
+        var canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext("2d");
+
+        // Solid #0A0A0A square (no transparent corners so iOS squircle mask has zero white edges)
+        ctx.fillStyle = "#0A0A0A";
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = "#F5F5F5";
+        ctx.strokeStyle = "#F5F5F5";
+
+        if (variant === 1) {
+          ctx.font = "900 290px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("C", 232, 268);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(346, 326, 44, 44);
+        } else if (variant === 2) {
+          ctx.font = "800 74px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("CONTEXT", 256, 256);
+        } else {
+          // Variant 3 (Default): Interlocking Geometric CX Emblem
+          ctx.lineCap = "butt";
+          ctx.lineJoin = "miter";
+
+          // Outer C arc
+          ctx.lineWidth = 34;
+          ctx.beginPath();
+          ctx.arc(246, 256, 128, -0.26 * Math.PI, -1.74 * Math.PI, true);
+          ctx.stroke();
+
+          // Interlocking double-line X monogram
+          ctx.lineWidth = 42;
+          ctx.strokeStyle = "#F5F5F5";
+          ctx.beginPath();
+          ctx.moveTo(192, 168);
+          ctx.lineTo(342, 344);
+          ctx.moveTo(342, 168);
+          ctx.lineTo(192, 344);
+          ctx.stroke();
+
+          // Inner #0A0A0A cut lines inside X for sharp architectural look
+          ctx.lineWidth = 14;
+          ctx.strokeStyle = "#0A0A0A";
+          ctx.beginPath();
+          ctx.moveTo(186, 161);
+          ctx.lineTo(348, 351);
+          ctx.moveTo(348, 161);
+          ctx.lineTo(186, 351);
+          ctx.stroke();
+
+          // Crisp white frame tips on X terminals
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = "#F5F5F5";
+          ctx.strokeRect(322, 148, 34, 24);
+        }
+        return canvas.toDataURL("image/png");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    (function preloadDefaultAppleIcon() {
+      var savedVariant = 3;
+      try {
+        var raw = localStorage.getItem("context_app_v2");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.logoVariant) savedVariant = Number(parsed.logoVariant);
+        }
+      } catch (e) {}
+      var iconUrl = createGeometricCXIcon(savedVariant);
+      if (iconUrl) {
+        var appleLink = document.getElementById("apple-icon-link");
+        var favLink = document.getElementById("app-icon-link");
+        if (appleLink) appleLink.href = iconUrl;
+        if (favLink) favLink.href = iconUrl;
+      }
+    })();
+  </script>
+  <title>CONTEXT — English Micro-Reader</title>
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface-2: #1E1E1E;
+      --border: #262626;
+      --text: #F5F5F5;
+      --muted: #8E8E93;
+      --accent: #FFFFFF;
+      --danger: #FF453A;
+      --success: #32D74B;
+      --warn: #FFD60A;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: #0A0A0A !important;
+      color: #F5F5F5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-lvl {
+      background: var(--text);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .streak-pill.active {
+      border-color: rgba(255, 149, 0, 0.5);
+      background: linear-gradient(180deg, #1f170e 0%, #141414 100%);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Logo Selector Grid */
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .logo-option {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .logo-option.selected {
+      border-color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .logo-option img {
+      width: 56px;
+      height: 56px;
+      border-radius: 13px;
+      border: 1px solid #2e2e2e;
+    }
+
+    .logo-option span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .logo-option.selected span {
+      color: var(--text);
+    }
+
+    /* Level Banner */
+    .level-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .level-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Section Controls */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-small {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-small:active {
+      opacity: 0.7;
+    }
+
+    /* Text Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .card:active {
+      border-color: var(--text);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-done {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-preview {
+      font-size: 13px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Reader View */
+    .reader-view {
+      display: none;
+    }
+
+    .reader-view.active {
+      display: block;
+    }
+
+    .reader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .reader-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .reader-body p {
+      font-size: 19px;
+      line-height: 1.68;
+      margin-bottom: 18px;
+      color: #EAEAEA;
+    }
+
+    .word-token {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 0;
+      transition: background 0.15s;
+    }
+
+    .word-token:active, .word-token.selected {
+      background: #FFFFFF;
+      color: #0A0A0A;
+    }
+
+    .word-token.learning {
+      border-bottom: 1.5px dashed #A0A0A0;
+    }
+
+    .word-token.clicked-now {
+      border-bottom: 2px solid var(--warn);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 90;
+      display: none;
+    }
+
+    .sheet-backdrop.open {
+      display: block;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #141414;
+      border-top: 1px solid #333;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 20px calc(24px + var(--safe-bottom));
+      z-index: 100;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background: #444;
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .sheet-word {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .sheet-translation-bold {
+      font-size: 21px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+
+    .sheet-context-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #D4D4D4;
+      margin-bottom: 14px;
+    }
+
+    .sheet-subhead {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .collocation-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .collocation-phrase {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .collocation-ua {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Vault (Compact Dictionary) */
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .vault-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .vault-row-word {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .vault-row-trans {
+      font-size: 15px;
+      color: #BDBDBD;
+      text-align: right;
+    }
+
+    /* Ultra-clean Review Flashcard */
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 20px;
+      text-align: center;
+      margin: 16px 0;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .flashcard-word {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .flashcard-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .flashcard-answer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+      width: 100%;
+      display: none;
+    }
+
+    .flashcard-answer.visible {
+      display: block;
+    }
+
+    .flashcard-answer-ua {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .review-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Progress Tab */
+    .roadmap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .rm-node {
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .rm-node.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .rm-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin: 0 8px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .cond-item {
+      margin-bottom: 12px;
+    }
+
+    .cond-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .tabs-mini {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tab-mini.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .leech-chip {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 4px 6px 4px 0;
+      cursor: pointer;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .hm-cell.l1 { background: #555; }
+    .hm-cell.l2 { background: #FFFFFF; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(14, 14, 14, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 80;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -2px;
+      right: 22%;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body style="background-color:#0A0A0A; color:#F5F5F5;">
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <img id="header-logo-img" alt="" style="width:26px; height:26px; border-radius:7px; border:1px solid #2b2b2b;" />
+      CONTEXT <span class="badge-lvl" id="header-lvl">A1</span>
+    </div>
+    <div class="header-actions">
+      <div class="streak-pill" id="header-streak-pill" title="Днів підряд">
+        <span id="header-flame">🔥</span>
+        <span id="header-streak-num">0</span>
+      </div>
+      <button class="icon-btn" onclick="openSettings()" title="Налаштування">⚙️</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: READ -->
+  <div id="page-read" class="tab-page active">
+    <div id="list-view">
+      <div class="level-banner">
+        <div class="level-banner-top">
+          <span>Прогрес рівня <strong id="banner-curr-lvl">A1</strong></span>
+          <span id="banner-pct">0% → 🔒 A2</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="banner-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title" id="daily-counter">Сьогодні: 0 / 3</span>
+        <button class="btn-small" id="btn-refresh-texts" onclick="refreshDailyTexts()">↻ Оновити 3 тексти</button>
+      </div>
+
+      <div id="texts-container"></div>
+    </div>
+
+    <div id="reader-view" class="reader-view">
+      <div class="reader-top">
+        <button class="btn-small" onclick="closeReader()">← Назад</button>
+        <button class="btn-small" onclick="speakFullText()">🔊 Озвучити</button>
+      </div>
+      <div class="card-meta" style="margin-bottom:8px;">
+        <span class="tag" id="r-topic">Topic</span>
+        <span id="r-lvl">A1</span>
+      </div>
+      <h1 class="reader-title" id="r-title">Title</h1>
+      <div class="reader-body" id="r-body"></div>
+      <button class="btn-primary" id="btn-finish-read" onclick="finishReading()">Завершити читання</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: REVIEW (MAX 10 WORDS) -->
+  <div id="page-review" class="tab-page">
+    <div class="section-head">
+      <span class="section-title">Вечірнє повторення (до 10 слів)</span>
+      <span id="rev-counter" style="font-size:13px; font-weight:700;">0 / 0</span>
+    </div>
+    <div id="review-area"></div>
+  </div>
+
+  <!-- TAB 3: VAULT (COMPACT DICTIONARY) -->
+  <div id="page-vault" class="tab-page">
+    <div class="section-head">
+      <span class="section-title">Мій словник (<span id="vault-total">0</span>)</span>
+    </div>
+    <input type="text" class="search-input" id="vault-search" placeholder="Пошук слова або перекладу..." oninput="renderVault()" />
+    <div id="vault-list"></div>
+  </div>
+
+  <!-- TAB 4: PROGRESS -->
+  <div id="page-progress" class="tab-page">
+    <div class="roadmap">
+      <div class="rm-node" id="rm-A1">A1</div>
+      <div class="rm-line"></div>
+      <div class="rm-node" id="rm-A2">🔒 A2</div>
+      <div class="rm-line"></div>
+      <div class="rm-node" id="rm-B1">🔒 B1</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="section-title" style="margin-bottom:12px;">Умови відкриття наступного рівня</div>
+      <div class="cond-item">
+        <div class="cond-label">
+          <span>Закріплені слова рівня</span>
+          <strong id="cond-words-txt">0 / 8</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="cond-words-bar" style="width:0%"></div></div>
+      </div>
+      <div class="cond-item">
+        <div class="cond-label">
+          <span>Чистота читання (ціль ≤ 3.0% кліків)</span>
+          <strong id="cond-clean-txt">—</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="cond-clean-bar" style="width:0%"></div></div>
+      </div>
+      <div class="cond-item" style="margin-bottom:0;">
+        <div class="cond-label">
+          <span>Прочитано текстів рівня</span>
+          <strong id="cond-texts-txt">0 / 4</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="cond-texts-bar" style="width:0%"></div></div>
+      </div>
+      <button class="btn-primary" id="btn-level-exam" style="display:none; margin-top:14px;" onclick="startLevelExam()">Пройти іспит рівня</button>
+    </div>
+
+    <div class="stat-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="section-title">Графік незнайомих слів (%)</span>
+        <div class="tabs-mini" style="margin-bottom:0;">
+          <button class="tab-mini active" onclick="setChartLevel('A1', this)">A1</button>
+          <button class="tab-mini" onclick="setChartLevel('A2', this)">A2</button>
+          <button class="tab-mini" onclick="setChartLevel('B1', this)">B1</button>
+        </div>
+      </div>
+      <div id="chart-container" style="height:110px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px;"></div>
+    </div>
+
+    <div class="stat-box">
+      <div class="section-title" style="margin-bottom:6px;">Проблемні слова (натисни для перекладу)</div>
+      <div id="leeches-container"></div>
+    </div>
+
+    <div class="stat-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="section-title">Активність (30 днів)</span>
+        <span style="font-size:13px; font-weight:700;">Стрік: <span id="streak-val">0</span> дн.</span>
+      </div>
+      <div class="heatmap" id="heatmap-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('read', this)">
+    <span style="font-size:18px;">📖</span>
+    <span>Читати</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('review', this)">
+    <span style="font-size:18px;">⚡</span>
+    <span>Повторення</span>
+    <span class="nav-badge" id="nav-rev-badge" style="display:none;">0</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('vault', this)">
+    <span style="font-size:18px;">📚</span>
+    <span>Словник</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('progress', this)">
+    <span style="font-size:18px;">📈</span>
+    <span>Прогрес</span>
+  </button>
+</nav>
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+<div class="bottom-sheet" id="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-word" id="sh-word">word</div>
+    <button class="btn-small" onclick="speakWord()">🔊 Вимова</button>
+  </div>
+  <div class="sheet-translation-bold" id="sh-trans">Переклад</div>
+  <div class="sheet-context-box" id="sh-context">Пояснення в контексті...</div>
+  <div id="sh-collocations-wrap">
+    <div class="sheet-subhead">Зв'язки та фрази</div>
+    <div id="sh-collocations"></div>
+  </div>
+</div>
+
+<!-- Settings / Exam Modal -->
+<div class="modal" id="modal-box">
+  <div class="modal-card" id="modal-content"></div>
+</div>
+
+<script>
+  // --- COMPLETE BUILT-IN UKRAINIAN DICTIONARY FOR ALL TEXTS ---
+  const DICT_DB = {
+    "your": { ua: "твій / ваш", ctx: "Присвійний займенник, що вказує на належність тобі.", cols: [] },
+    "morning": { ua: "ранок", ctx: "Початок дня після пробудження.", cols: [{ p: "early morning", u: "ранній ранок" }, { p: "every morning", u: "щоранку" }] },
+    "sets": { ua: "задає / встановлює", ctx: "Визначає напрямок або настрій чогось.", cols: [{ p: "set the tone", u: "задавати тон" }, { p: "set a goal", u: "поставити ціль" }] },
+    "the": { ua: "цей / той (артикль)", ctx: "Означений артикль перед конкретним іменником.", cols: [] },
+    "tone": { ua: "тон / настрій", ctx: "Загальний характер або атмосфера дня.", cols: [{ p: "set the tone", u: "задавати тон / настрій" }] },
+    "for": { ua: "для / протягом", ctx: "Вказує на призначення або тривалість.", cols: [] },
+    "whole": { ua: "цілий / весь", ctx: "Повний, без винятку.", cols: [{ p: "whole day", u: "цілий день" }] },
+    "day": { ua: "день", ctx: "Доба або світла частина доби.", cols: [{ p: "every day", u: "щодня" }] },
+    "many": { ua: "багато", ctx: "Велика кількість людей або речей.", cols: [] },
+    "people": { ua: "люди", ctx: "Множина від слова person (людина).", cols: [] },
+    "check": { ua: "перевіряти", ctx: "Дивитися сповіщення чи стан чогось.", cols: [{ p: "check your phone", u: "перевіряти телефон" }] },
+    "their": { ua: "їхній", ctx: "Належить їм.", cols: [] },
+    "phone": { ua: "телефон", ctx: "Мобільний пристрій / смартфон.", cols: [{ p: "phone screen", u: "екран телефону" }] },
+    "screen": { ua: "екран", ctx: "Дисплей телефону чи ноутбука.", cols: [{ p: "screen time", u: "екранний час" }] },
+    "screens": { ua: "екрани", ctx: "Множина від screen (екрани пристроїв).", cols: [{ p: "bright screens", u: "яскраві екрани" }] },
+    "right": { ua: "одразу / правильно", ctx: "У фразі right after означає «одразу після».", cols: [{ p: "right after", u: "одразу після" }, { p: "right now", u: "прямо зараз" }] },
+    "after": { ua: "після", ctx: "Наступний у часі за чимось.", cols: [{ p: "after bed", u: "після сну" }] },
+    "they": { ua: "вони", ctx: "Особовий займенник множини.", cols: [] },
+    "open": { ua: "відкривати / розплющувати", ctx: "Розплющувати очі після сну.", cols: [{ p: "open your eyes", u: "розплющити очі" }] },
+    "eyes": { ua: "очі", ctx: "Орган зору.", cols: [] },
+    "this": { ua: "цей / ця / це", ctx: "Вказівний займенник.", cols: [] },
+    "simple": { ua: "простий", ctx: "Легкий для розуміння або виконання.", cols: [{ p: "simple rule", u: "просте правило" }, { p: "keep it simple", u: "не ускладнюй" }] },
+    "habit": { ua: "звичка", ctx: "Дія, яку людина повторює регулярно.", cols: [{ p: "bad habit", u: "погана звичка" }, { p: "break a habit", u: "позбутися звички" }] },
+    "habits": { ua: "звички", ctx: "Множина від habit (регулярні дії).", cols: [{ p: "daily habits", u: "щоденні звички" }] },
+    "steals": { ua: "краде / забирає", ctx: "Непомітно відбирає час або увагу.", cols: [{ p: "steal focus", u: "красти увагу" }] },
+    "focus": { ua: "фокус / зосередженість", ctx: "Концентрація уваги на одній задачі.", cols: [{ p: "stay focused", u: "залишатися сфокусованим" }, { p: "lose focus", u: "втратити концентрацію" }] },
+    "and": { ua: "і / та", ctx: "Сполучник поєднання.", cols: [] },
+    "fills": { ua: "наповнює / забиває", ctx: "Заповнює простір або голову інформацією.", cols: [{ p: "fill with noise", u: "забити шумом" }] },
+    "brain": { ua: "мозок", ctx: "Орган мислення та пам'яті.", cols: [{ p: "train your brain", u: "тренувати мозок" }] },
+    "with": { ua: "з / із", ctx: "Прийменник супроводу або інструменту.", cols: [] },
+    "noise": { ua: "шум / інфошум", ctx: "Зайві звуки або непотрібна інформація.", cols: [{ p: "mental noise", u: "ментальний шум" }] },
+    "before": { ua: "до / перед тим як", ctx: "Раніше за певний момент.", cols: [{ p: "before bed", u: "перед сном" }] },
+    "you": { ua: "ти / ви", ctx: "Займенник звертання.", cols: [] },
+    "even": { ua: "навіть", ctx: "Підсилювальна частка.", cols: [] },
+    "get": { ua: "отримувати / вставати", ctx: "У фразі get out of bed — вставати з ліжка.", cols: [{ p: "get out of bed", u: "вставати з ліжка" }] },
+    "out": { ua: "назовні / з", ctx: "Напрямок руху зсередини.", cols: [] },
+    "of": { ua: "з / про (родовий відмінок)", ctx: "Прийменник належності.", cols: [] },
+    "bed": { ua: "ліжко", ctx: "Місце для сну.", cols: [{ p: "go to bed", u: "лягати спати" }] },
+    "try": { ua: "спробуй / намагатися", ctx: "Заклик протестувати нову дію.", cols: [{ p: "try again", u: "спробувати ще раз" }] },
+    "one": { ua: "один", ctx: "Числівник 1.", cols: [] },
+    "clear": { ua: "чіткий / зрозумілий", ctx: "Без туману та плутанини.", cols: [{ p: "clear rule", u: "чітке правило" }] },
+    "rule": { ua: "правило", ctx: "Принцип, якого треба дотримуватися.", cols: [{ p: "golden rule", u: "золоте правило" }] },
+    "tomorrow": { ua: "завтра", ctx: "Наступний день після сьогодні.", cols: [] },
+    "do": { ua: "робити", ctx: "Допоміжне або основне дієслово дії.", cols: [] },
+    "not": { ua: "не", ctx: "Заперечна частка.", cols: [] },
+    "touch": { ua: "торкатися / брати в руки", ctx: "Фізичний контакт із предметом.", cols: [{ p: "do not touch", u: "не чіпати" }] },
+    "thirty": { ua: "тридцять", ctx: "Числівник 30.", cols: [] },
+    "minutes": { ua: "хвилин", ctx: "Одиниця часу.", cols: [] },
+    "drink": { ua: "пити / випий", ctx: "Вживати рідину.", cols: [{ p: "drink water", u: "пити воду" }] },
+    "glass": { ua: "склянка", ctx: "Посудина для води.", cols: [{ p: "glass of water", u: "склянка води" }] },
+    "water": { ua: "вода", ctx: "Чиста питна рідина.", cols: [] },
+    "stretch": { ua: "розім'яти / потягнути", ctx: "Розтягнути м'язи після сну.", cols: [{ p: "stretch your body", u: "розім'яти тіло" }] },
+    "body": { ua: "тіло", ctx: "Фізична оболонка людини.", cols: [{ p: "body and mind", u: "тіло і розум" }] },
+    "think": { ua: "думати", ctx: "Розмірковувати про щось.", cols: [{ p: "think about", u: "думати про" }] },
+    "about": { ua: "про / щодо", ctx: "Прийменник теми.", cols: [] },
+    "main": { ua: "головний / основний", ctx: "Найважливіший серед інших.", cols: [{ p: "main goal", u: "головна ціль" }] },
+    "goal": { ua: "ціль / мета", ctx: "Результат, якого ти прагнеш досягти.", cols: [{ p: "reach a goal", u: "досягти мети" }] },
+    "goals": { ua: "цілі", ctx: "Множина від goal.", cols: [{ p: "own goals", u: "власні цілі" }] },
+    "will": { ua: "будеш (майбутній час)", ctx: "Допоміжне дієслово майбутнього часу.", cols: [] },
+    "feel": { ua: "відчувати / почуватися", ctx: "Сприймати стан тіла чи емоцій.", cols: [{ p: "feel ready", u: "почуватися готовим" }] },
+    "more": { ua: "більше", ctx: "Вищий ступінь кількості.", cols: [] },
+    "energy": { ua: "енергія / сили", ctx: "Ресурс для активних дій.", cols: [{ p: "save energy", u: "берегти енергію" }] },
+    "stay": { ua: "залишатися", ctx: "Зберігати певний стан.", cols: [{ p: "stay calm", u: "зберігати спокій" }, { p: "stay quiet", u: "мовчати / зберігати тишу" }] },
+    "calm": { ua: "спокійний", ctx: "Без паніки та нервів.", cols: [] },
+    "when": { ua: "коли", ctx: "Вказує на час події.", cols: [] },
+    "real": { ua: "справжній / реальний", ctx: "Не вигаданий, дійсний.", cols: [{ p: "real work", u: "справжня робота" }] },
+    "work": { ua: "робота / працювати", ctx: "Діяльність або праця.", cols: [{ p: "hard work", u: "важка праця" }] },
+    "starts": { ua: "починається", ctx: "3-тя особа від start (починатися).", cols: [] },
+    "smart": { ua: "розумний / кмітливий", ctx: "Той, хто приймає зважені рішення.", cols: [{ p: "smart people", u: "розумні люди" }] },
+    "look": { ua: "дивитися", ctx: "Спрямовувати погляд або оцінювати.", cols: [{ p: "look at", u: "дивитися на" }] },
+    "at": { ua: "на / у", ctx: "Прийменник напрямку або місця.", cols: [] },
+    "value": { ua: "цінність / вартість", ctx: "Реальна користь речі.", cols: [{ p: "high value", u: "висока цінність" }] },
+    "only": { ua: "тільки / лише", ctx: "Виключно щось одне.", cols: [] },
+    "price": { ua: "ціна", ctx: "Сума грошей за товар.", cols: [{ p: "price tag", u: "цінник" }] },
+    "tag": { ua: "бірка / ярлик", ctx: "Етикетка з ціною.", cols: [{ p: "price tag", u: "цінник" }] },
+    "buy": { ua: "купувати", ctx: "Отримувати за гроші.", cols: [{ p: "buy back", u: "викупити назад" }] },
+    "cheap": { ua: "дешевий", ctx: "З низькою ціною та часто низькою якістю.", cols: [] },
+    "shoes": { ua: "взуття / черевики", ctx: "Те, що взувають на ноги.", cols: [] },
+    "break": { ua: "ламатися / рватися", ctx: "Виходити з ладу.", cols: [{ p: "break fast", u: "швидко ламатися" }, { p: "break the pattern", u: "зламати шаблон" }] },
+    "fast": { ua: "швидко / швидкий", ctx: "За короткий час.", cols: [{ p: "wake up fast", u: "швидко прокидатися" }] },
+    "must": { ua: "повинен / мусиш", ctx: "Необхідність дії.", cols: [] },
+    "spend": { ua: "витрачати", ctx: "Віддавати гроші або час.", cols: [{ p: "spend money", u: "витрачати гроші" }] },
+    "money": { ua: "гроші", ctx: "Фінансовий засіб.", cols: [{ p: "save money", u: "заощаджувати гроші" }] },
+    "again": { ua: "знову", ctx: "Ще раз.", cols: [] },
+    "good": { ua: "хороший / якісний", ctx: "Високої якості.", cols: [] },
+    "thing": { ua: "річ / предмет", ctx: "Будь-який об'єкт.", cols: [] },
+    "things": { ua: "речі", ctx: "Множина від thing.", cols: [{ p: "useless things", u: "непотрібні речі" }] },
+    "costs": { ua: "коштує", ctx: "Має певну ціну.", cols: [] },
+    "today": { ua: "сьогодні", ctx: "Поточний день.", cols: [] },
+    "but": { ua: "але", ctx: "Сполучник протиставлення.", cols: [] },
+    "it": { ua: "воно / це", ctx: "Займенник для неживих предметів.", cols: [] },
+    "serves": { ua: "служить", ctx: "Виконує свою функцію.", cols: [] },
+    "years": { ua: "років / роки", ctx: "Множина від year (рік).", cols: [{ p: "many years", u: "багато років" }] },
+    "choose": { ua: "обирати", ctx: "Робити вибір.", cols: [{ p: "choose carefully", u: "обирати обережно" }] },
+    "any": { ua: "будь-який", ctx: "Довільний з наявних.", cols: [] },
+    "product": { ua: "товар / продукт", ctx: "Річ, яку продають.", cols: [] },
+    "ask": { ua: "запитати", ctx: "Поставити питання.", cols: [{ p: "ask yourself", u: "запитати себе" }] },
+    "yourself": { ua: "себе / сам", ctx: "Зворотний займенник.", cols: [] },
+    "question": { ua: "питання", ctx: "Запит на інформацію.", cols: [] },
+    "really": { ua: "справді / дійсно", ctx: "Насправді.", cols: [] },
+    "need": { ua: "потребувати / треба", ctx: "Мати необхідність у чомусь.", cols: [] },
+    "item": { ua: "предмет / одиниця товару", ctx: "Окрема річ.", cols: [] },
+    "stop": { ua: "перестати / зупинятися", ctx: "Припинити дію.", cols: [] },
+    "buying": { ua: "купівля / купувати", ctx: "Процес придбання.", cols: [] },
+    "useless": { ua: "непотрібний / марний", ctx: "Такий, що не приносить користі.", cols: [{ p: "useless task", u: "марне завдання" }] },
+    "save": { ua: "заощаджувати / берегти", ctx: "Зберігати гроші чи ресурс.", cols: [{ p: "save money", u: "заощаджувати гроші" }] },
+    "tools": { ua: "інструменти", ctx: "Засоби для роботи та розвитку.", cols: [] },
+    "health": { ua: "здоров'я", ctx: "Фізичний і ментальний стан.", cols: [] },
+    "freedom": { ua: "свобода", ctx: "Незалежність у виборі та діях.", cols: [] },
+    "big": { ua: "великий", ctx: "Значний за розміром чи масштабом.", cols: [{ p: "big plans", u: "великі плани" }] },
+    "plans": { ua: "плани", ctx: "Наміри на майбутнє.", cols: [] },
+    "often": { ua: "часто", ctx: "Багато разів.", cols: [] },
+    "scare": { ua: "лякати", ctx: "Викликати страх чи невпевненість.", cols: [] },
+    "because": { ua: "тому що", ctx: "Вказує на причину.", cols: [] },
+    "too": { ua: "занадто", ctx: "Надмірно.", cols: [{ p: "too hard", u: "занадто важко" }] },
+    "hard": { ua: "важкий / складний", ctx: "Потребує багато зусиль.", cols: [] },
+    "build": { ua: "будувати / створювати", ctx: "Зводити будинок або систему.", cols: [{ p: "build trust", u: "будувати довіру" }] },
+    "house": { ua: "будинок", ctx: "Житлова споруда.", cols: [] },
+    "in": { ua: "в / у", ctx: "Прийменник місця або часу.", cols: [] },
+    "just": { ua: "просто / лише", ctx: "Не більше ніж.", cols: [] },
+    "lay": { ua: "класти / закладати", ctx: "Укладати цеглину або основу.", cols: [{ p: "lay a brick", u: "покласти цеглину" }] },
+    "strong": { ua: "міцний / сильний", ctx: "Надійний і витривалий.", cols: [{ p: "strong brick", u: "міцна цеглина" }] },
+    "brick": { ua: "цеглина", ctx: "Будівельний блок.", cols: [] },
+    "every": { ua: "кожен", ctx: "Усі без винятку.", cols: [] },
+    "single": { ua: "окремий / кожен", ctx: "Підсилює слово every («кожен окремий»).", cols: [{ p: "every single day", u: "кожен божий день" }] },
+    "small": { ua: "маленький", ctx: "Невеликий за розміром.", cols: [{ p: "small step", u: "маленький крок" }] },
+    "step": { ua: "крок", ctx: "Етап руху вперед.", cols: [{ p: "step by step", u: "крок за кроком" }] },
+    "counts": { ua: "має значення / рахується", ctx: "Є важливим для результату.", cols: [{ p: "every step counts", u: "кожен крок важливий" }] },
+    "if": { ua: "якщо", ctx: "Умовний сполучник.", cols: [] },
+    "make": { ua: "робити / допускати", ctx: "Створювати або здійснювати.", cols: [{ p: "make a mistake", u: "зробити помилку" }] },
+    "mistake": { ua: "помилка", ctx: "Хибна дія.", cols: [{ p: "learn from mistakes", u: "вчитися на помилках" }] },
+    "learn": { ua: "вчитися / дізнаватися", ctx: "Здобувати досвід і знання.", cols: [{ p: "learn words", u: "вчити слова" }] },
+    "from": { ua: "з / від", ctx: "Джерело походження.", cols: [] },
+    "move": { ua: "рухатися", ctx: "Йти вперед.", cols: [{ p: "move forward", u: "рухатися вперед" }] },
+    "forward": { ua: "вперед", ctx: "У напрямку прогресу.", cols: [] },
+    "trust": { ua: "довіряти / довіра", ctx: "Вірити в надійність.", cols: [{ p: "trust yourself", u: "довіряти собі" }, { p: "trust the process", u: "довіряти процесу" }] },
+    "process": { ua: "процес", ctx: "Послідовність дій.", cols: [] },
+    "keep": { ua: "тримати / зберігати", ctx: "Утримувати в певному стані.", cols: [{ p: "keep focus", u: "тримати фокус" }] },
+    "on": { ua: "на", ctx: "Прийменник поверхні або фокусу.", cols: [] },
+    "cleans": { ua: "очищає", ctx: "3-тя особа від clean (прибирати/очищати).", cols: [{ p: "clean itself", u: "очищати себе" }] },
+    "itself": { ua: "себе / сам", ctx: "Зворотний займенник для неживого предмета (мозку).", cols: [{ p: "by itself", u: "самостійно / саме по собі" }] },
+    "while": { ua: "поки / під час того як", ctx: "Одночасність двох дій.", cols: [] },
+    "sleep": { ua: "спати / сон", ctx: "Нічний відпочинок організму.", cols: [{ p: "deep sleep", u: "глибокий сон" }] },
+    "night": { ua: "ніч", ctx: "Темна пора доби.", cols: [{ p: "at night", u: "вночі" }] },
+    "up": { ua: "вгору / не спати", ctx: "У фразі stay up late — пізно лягати спати.", cols: [{ p: "stay up late", u: "пізно лягати спати" }, { p: "wake up", u: "прокидатися" }] },
+    "late": { ua: "пізно", ctx: "Після звичайного часу.", cols: [] },
+    "drops": { ua: "падає / знижується", ctx: "Різко зменшується.", cols: [{ p: "focus drops", u: "фокус падає" }] },
+    "tasks": { ua: "завдання", ctx: "Множина від task (справи).", cols: [{ p: "simple tasks", u: "прості завдання" }] },
+    "heavy": { ua: "важкий", ctx: "Такий, що дається з великим зусиллям.", cols: [{ p: "feel heavy", u: "здаватися важким" }] },
+    "free": { ua: "безкоштовний / вільний", ctx: "Такий, за який не треба платити.", cols: [{ p: "free energy", u: "безкоштовна енергія" }] },
+    "mind": { ua: "розум / свідомість", ctx: "Інтелект і мислення людини.", cols: [{ p: "peace of mind", u: "душевний спокій" }] },
+    "room": { ua: "кімната", ctx: "Приміщення в домі.", cols: [] },
+    "dark": { ua: "темний", ctx: "Без освітлення.", cols: [] },
+    "quiet": { ua: "тихий / спокійний", ctx: "Без шуму.", cols: [{ p: "keep quiet", u: "зберігати тишу" }] },
+    "turn": { ua: "повертати / вимикати", ctx: "У поєднанні turn off означає «вимикати пристрій».", cols: [{ p: "turn off", u: "вимикати" }, { p: "turn on", u: "вмикати" }] },
+    "off": { ua: "вимкнено / геть", ctx: "Частка, що вказує на вимкнення.", cols: [{ p: "turn off", u: "вимикати" }] },
+    "bright": { ua: "яскравий", ctx: "Такий, що випромінює сильне світло.", cols: [{ p: "bright screen", u: "яскравий екран" }, { p: "bright future", u: "світле майбутнє" }] },
+    "hour": { ua: "година", ctx: "60 хвилин.", cols: [{ p: "one hour early", u: "на годину раніше" }] },
+    "early": { ua: "рано / раніше", ctx: "До визначеного часу.", cols: [{ p: "wake up early", u: "прокидатися рано" }] },
+    "wake": { ua: "прокидатися", ctx: "Виходити зі стану сну.", cols: [{ p: "wake up", u: "прокидатися" }] },
+    "ready": { ua: "готовий", ctx: "Підготовлений до дії.", cols: [{ p: "get ready", u: "готуватися" }] },
+    "challenge": { ua: "виклик / складне завдання", ctx: "Перевірка сил і здібностей.", cols: [{ p: "face a challenge", u: "прийняти виклик" }] },
+    "reading": { ua: "читання", ctx: "Процес сприйняття тексту.", cols: [] },
+    "long": { ua: "довгий", ctx: "Великий за протяжністю.", cols: [{ p: "long lists", u: "довгі списки" }] },
+    "lists": { ua: "списки", ctx: "Множина від list.", cols: [] },
+    "words": { ua: "слова", ctx: "Множина від word.", cols: [{ p: "new words", u: "нові слова" }] },
+    "boring": { ua: "нудний", ctx: "Нецікавий, монотонний.", cols: [] },
+    "slow": { ua: "повільний", ctx: "З низькою швидкістю.", cols: [] },
+    "remembers": { ua: "запам'ятовує", ctx: "Зберігає в пам'яті.", cols: [] },
+    "best": { ua: "найкраще", ctx: "Найвищий ступінь від well/good.", cols: [] },
+    "sees": { ua: "бачить", ctx: "Сприймає очима.", cols: [] },
+    "them": { ua: "їх", ctx: "Займенник множини.", cols: [] },
+    "inside": { ua: "всередині", ctx: "У межах чогось.", cols: [] },
+    "story": { ua: "історія / сюжет", ctx: "Зв'язна розповідь.", cols: [] },
+    "context": { ua: "контекст", ctx: "Оточення, яке розкриває точний зміст слова.", cols: [{ p: "in context", u: "у контексті" }] },
+    "gives": { ua: "дає", ctx: "Надає щось.", cols: [] },
+    "meaning": { ua: "значення / сенс", ctx: "Суть слова чи дії.", cols: [{ p: "give meaning", u: "надавати сенсу" }] },
+    "to": { ua: "до / щоб", ctx: "Прийменник напрямку або частка інфінітива.", cols: [] },
+    "word": { ua: "слово", ctx: "Одиниця мови.", cols: [] },
+    "fifty": { ua: "п'ятдесят", ctx: "Числівник 50.", cols: [] },
+    "evening": { ua: "вечір", ctx: "Кінець дня перед сном.", cols: [{ p: "in the evening", u: "ввечері" }] },
+    "pick": { ua: "обрати / вибрати", ctx: "Взяти кілька потрібних варіантів.", cols: [{ p: "pick up", u: "підхопити / вивчити" }] },
+    "few": { ua: "кілька / небагато", ctx: "Невелика кількість.", cols: [{ p: "a few", u: "декілька" }] },
+    "useful": { ua: "корисний", ctx: "Такий, що стає в пригоді.", cols: [] },
+    "read": { ua: "читати", ctx: "Сприймати написаний текст.", cols: [] },
+    "sentences": { ua: "речення", ctx: "Множина від sentence.", cols: [{ p: "simple sentences", u: "прості речення" }] },
+    "repeat": { ua: "повторювати", ctx: "Проходити знову для закріплення.", cols: [] },
+    "that": { ua: "це / той", ctx: "Вказівний займенник.", cols: [] },
+    "fastest": { ua: "найшвидший", ctx: "Найвищий ступінь від fast.", cols: [{ p: "fastest way", u: "найшвидший шлях" }] },
+    "way": { ua: "шлях / спосіб", ctx: "Метод досягнення мети.", cols: [] },
+    "speak": { ua: "говорити / розмовляти", ctx: "Висловлювати думки вголос.", cols: [{ p: "speak well", u: "добре говорити" }] },
+    "well": { ua: "добре / якісно", ctx: "На високому рівні.", cols: [] },
+    "weak": { ua: "слабкий", ctx: "Без внутрішньої опори чи сили.", cols: [{ p: "weak people", u: "слабкі люди" }] },
+    "talk": { ua: "говорити / базікати", ctx: "Вести розмови.", cols: [{ p: "talk a lot", u: "багато говорити" }] },
+    "lot": { ua: "багато (a lot)", ctx: "Велика кількість.", cols: [{ p: "a lot", u: "багато" }] },
+    "let": { ua: "дозволяти / нехай", ctx: "Давати можливість чомусь статися.", cols: [{ p: "let results speak", u: "нехай результати говорять" }] },
+    "results": { ua: "результати", ctx: "Підсумки дій.", cols: [] },
+    "prove": { ua: "доводити", ctx: "Наводити докази.", cols: [{ p: "prove your value", u: "доводити свою цінність" }] },
+    "everyone": { ua: "усі / кожен", ctx: "Усі люди навколо.", cols: [] },
+    "around": { ua: "навколо", ctx: "Поруч із тобою.", cols: [] },
+    "own": { ua: "власний", ctx: "Особистий.", cols: [{ p: "on your own", u: "самостійно" }] },
+    "skills": { ua: "навички", ctx: "Вміння, здобуті практикою.", cols: [{ p: "build skills", u: "розвивати навички" }] },
+    "life": { ua: "життя", ctx: "Існування людини.", cols: [] },
+    "other": { ua: "інші", ctx: "Решта людей.", cols: [] },
+    "power": { ua: "сила / міць", ctx: "Вплив і впевненість.", cols: [] },
+    "without": { ua: "без", ctx: "За відсутності чогось.", cols: [] },
+    "extra": { ua: "зайві / додаткові", ctx: "Надмірні.", cols: [{ p: "extra words", u: "зайві слова" }] },
+    "decision": { ua: "рішення", ctx: "Вибір, зроблений після обдумування.", cols: [{ p: "make a decision", u: "прийняти рішення" }, { p: "tough decision", u: "важке рішення" }] },
+    "avoid": { ua: "уникати", ctx: "Триматися подалі від чогось небажаного.", cols: [{ p: "avoid distractions", u: "уникати відволікань" }] },
+    "improve": { ua: "покращувати", ctx: "Робити ефективнішим.", cols: [{ p: "improve focus", u: "покращити фокус" }, { p: "improve skills", u: "покращувати навички" }] },
+    "attention": { ua: "увага", ctx: "Спрямованість думок.", cols: [{ p: "pay attention", u: "звертати увагу" }, { p: "protect attention", u: "захищати увагу" }] },
+    "success": { ua: "успіх", ctx: "Досягнення цілей.", cols: [{ p: "real success", u: "справжній успіх" }] },
+    "effort": { ua: "зусилля", ctx: "Напруга для результату.", cols: [{ p: "daily effort", u: "щоденні зусилля" }] },
+    "pattern": { ua: "шаблон / закономірність", ctx: "Повторювана модель поведінки.", cols: [{ p: "break the pattern", u: "зламати шаблон" }] },
+    "confident": { ua: "впевнений", ctx: "Той, хто вірить у свої сили.", cols: [{ p: "stay confident", u: "залишатися впевненим" }] },
+    "resilience": { ua: "стійкість / витривалість", ctx: "Здатність відновлюватися після стресу.", cols: [{ p: "mental resilience", u: "психологічна стійкість" }] },
+    "leverage": { ua: "важіль / перевага", ctx: "Використання ресурсу для масштабування результату.", cols: [{ p: "true leverage", u: "справжній важіль" }] },
+    "discipline": { ua: "дисципліна", ctx: "Вміння робити потрібне без настрою.", cols: [{ p: "strict discipline", u: "сувора дисципліна" }] },
+    "perspective": { ua: "точка зору / перспектива", ctx: "Погляд на ситуацію під іншим кутом.", cols: [{ p: "new perspective", u: "новий погляд" }] }
+  };
+
+  // --- TEXT POOLS BY LEVEL (3 TEXTS PER BATCH) ---
+  const TEXT_BANK = {
+    A1: [
+      {
+        id: "a1_1", level: "A1", topic: "Психологія", title: "The First Hour of the Day",
+        paragraphs: [
+          "Your morning sets the tone for your whole day. Many people check their phone screen right after they open their eyes. This simple habit steals your focus and fills your brain with noise before you even get out of bed.",
+          "Try one clear rule tomorrow: do not touch your phone for thirty minutes. Drink a glass of water, stretch your body, and think about your main goal. You will feel more energy and stay calm when real work starts."
+        ]
+      },
+      {
+        id: "a1_2", level: "A1", topic: "Фінанси", title: "Price vs Value",
+        paragraphs: [
+          "Smart people look at value, not only at the price tag. When you buy cheap shoes, they break fast and you must spend money again. A good thing costs more today, but it serves you for many years.",
+          "Before you choose any product, ask yourself one question: do I really need this item? When you stop buying useless things, you save money for tools, health, and real freedom."
+        ]
+      },
+      {
+        id: "a1_3", level: "A1", topic: "Продуктивність", title: "Step by Step",
+        paragraphs: [
+          "Big plans often scare people because they look too hard. You do not need to build a whole house in one day. You just need to lay one strong brick every single morning.",
+          "Every small step counts when you do not stop. Even if you make a mistake, you learn from it and move forward. Trust the process and keep your focus on today."
+        ]
+      },
+      {
+        id: "a1_4", level: "A1", topic: "Здоров'я", title: "Why Sleep Matters",
+        paragraphs: [
+          "Your brain cleans itself while you sleep at night. If you stay up late every day, your focus drops and simple tasks feel heavy. Good sleep is free energy for your body and mind.",
+          "Keep your room dark and quiet before bed. Turn off bright screens one hour early. You will wake up fast and feel ready for any challenge."
+        ]
+      },
+      {
+        id: "a1_5", level: "A1", topic: "Навчання", title: "How We Learn Words",
+        paragraphs: [
+          "Reading long lists of words is boring and slow. Your brain remembers new words best when it sees them inside a clear story. Context gives meaning to every single word.",
+          "Do not try to learn fifty words in one evening. Pick a few useful words, read them in simple sentences, and repeat them tomorrow. That is the fastest way to speak well."
+        ]
+      },
+      {
+        id: "a1_6", level: "A1", topic: "Мислення", title: "Quiet Confidence",
+        paragraphs: [
+          "Weak people talk a lot about their big plans. Strong people stay quiet and let their results speak for them. You do not need to prove your value to everyone around you.",
+          "Focus on your own skills and build your life step by step. When you trust yourself, other people feel that power without extra words."
+        ]
+      }
+    ],
+    A2: [
+      {
+        id: "a2_1", level: "A2", topic: "Рішення", title: "The Power of Saying No",
+        paragraphs: [
+          "Every time you say yes to a useless task, you say no to your own goals. Successful people protect their attention because time is the only resource you cannot buy back.",
+          "Learning to avoid distractions requires a tough decision at first. Once you break the pattern of pleasing everyone, you will quickly improve your focus and results."
+        ]
+      },
+      {
+        id: "a2_2", level: "A2", topic: "Розвиток", title: "Why Effort Beats Talent",
+        paragraphs: [
+          "Natural talent looks impressive at the start, but it fails without daily effort. People who rely only on luck often quit when they face their first serious obstacle.",
+          "Real success comes to those who pay attention to details and improve their skills every week. Stay confident in your work even when progress seems invisible."
+        ]
+      },
+      {
+        id: "a2_3", level: "A2", topic: "Звички", title: "Breaking Bad Patterns",
+        paragraphs: [
+          "Most of our daily actions happen on autopilot. If you want to change your life, you must notice the hidden pattern behind your bad habits.",
+          "Start by changing one small trigger in your environment. With consistent effort, a new routine becomes natural after a few weeks."
+        ]
+      }
+    ],
+    B1: [
+      {
+        id: "b1_1", level: "B1", topic: "Стратегія", title: "Asymmetric Leverage",
+        paragraphs: [
+          "In modern business, hard work alone rarely guarantees outsized returns. True leverage comes from building systems that work while you sleep.",
+          "Developing this perspective requires strict discipline and mental resilience. Instead of trading hours for money, focus on creating assets that scale without your constant presence."
+        ]
+      },
+      {
+        id: "b1_2", level: "B1", topic: "Психологія", title: "Antifragile Mindset",
+        paragraphs: [
+          "Fragile things break under pressure, while resilient things simply survive the shock. However, an antifragile mind actually grows stronger when exposed to controlled stress.",
+          "When you adopt this perspective, setbacks stop looking like failures and become raw data for your next move."
+        ]
+      },
+      {
+        id: "b1_3", level: "B1", topic: "Фокус", title: "Deep Work in a Distracted World",
+        paragraphs: [
+          "The ability to perform deep, uninterrupted cognitive work is becoming increasingly rare. Most people fragment their attention across dozens of notifications every hour.",
+          "Cultivating the discipline to sit with a complex problem for ninety minutes gives you an unfair advantage in any competitive field."
+        ]
+      }
+    ]
+  };
+
+  // --- SAFE STATE INITIALIZATION ---
+  const DEFAULT_STATE = {
+    level: "A1",
+    unlockedLevels: ["A1"],
+    batchOffset: 0,
+    customBatch: null,
+    readHistory: [],
+    vault: {},
+    dailyActivity: {},
+    apiKey: "",
+    logoVariant: 3
+  };
+
+  let state = Object.assign({}, DEFAULT_STATE);
+  try {
+    const savedRaw = localStorage.getItem("context_app_v2");
+    if (savedRaw) {
+      const parsed = JSON.parse(savedRaw);
+      if (parsed && typeof parsed === "object") {
+        state = Object.assign({}, DEFAULT_STATE, parsed);
+        if (!Array.isArray(state.unlockedLevels)) state.unlockedLevels = ["A1"];
+        if (!Array.isArray(state.readHistory)) state.readHistory = [];
+        if (!state.vault || typeof state.vault !== "object") state.vault = {};
+        if (!state.dailyActivity || typeof state.dailyActivity !== "object") state.dailyActivity = {};
+      }
+    }
+  } catch (err) {
+    console.warn("State reset due to storage error", err);
+  }
+
+  let activeText = null;
+  let clickedInSession = new Set();
+  let currentSheetWord = "";
+  let chartLevel = state.level || "A1";
+
+  function saveState() {
+    try {
+      localStorage.setItem("context_app_v2", JSON.stringify(state));
+    } catch (e) {}
+    updateBadges();
+    updateStreakUI();
+  }
+
+  function todayStr() {
+    return new Date().toISOString().split("T")[0];
+  }
+
+  // --- STREAK COUNTER (DUOLINGO FLAME) ---
+  function computeStreak() {
+    const todayKey = todayStr();
+    const yesterdayKey = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+
+    const hasToday = (state.dailyActivity[todayKey] || 0) > 0;
+    const hasYesterday = (state.dailyActivity[yesterdayKey] || 0) > 0;
+
+    if (!hasToday && !hasYesterday) return 0;
+
+    let streak = 0;
+    let offset = hasToday ? 0 : 1;
+    while (offset < 3650) {
+      const d = new Date(Date.now() - offset * 86400000).toISOString().split("T")[0];
+      if ((state.dailyActivity[d] || 0) > 0) {
+        streak++;
+        offset++;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function updateStreakUI() {
+    const streak = computeStreak();
+    const todayDone = (state.dailyActivity[todayStr()] || 0) > 0;
+    const pill = document.getElementById("header-streak-pill");
+    const numEl = document.getElementById("header-streak-num");
+    const flameEl = document.getElementById("header-flame");
+
+    if (numEl) numEl.textContent = streak;
+    if (pill) pill.classList.toggle("active", streak > 0);
+    if (flameEl) flameEl.style.opacity = todayDone ? "1" : "0.55";
+  }
+
+  // --- DYNAMIC APP LOGO GENERATOR (3 VARIANTS FOR IPHONE HOME SCREEN) ---
+  function generateLogoDataURL(variant) {
+    return createGeometricCXIcon(variant);
+  }
+
+  function applyAppLogo(variant) {
+    const v = [1, 2, 3].includes(Number(variant)) ? Number(variant) : 3;
+    state.logoVariant = v;
+    const dataUrl = generateLogoDataURL(v);
+    if (!dataUrl) return;
+
+    const fav = document.getElementById("app-icon-link");
+    const apple = document.getElementById("apple-icon-link");
+    const headerImg = document.getElementById("header-logo-img");
+
+    if (fav) fav.href = dataUrl;
+    if (apple) apple.href = dataUrl;
+    if (headerImg) headerImg.src = dataUrl;
+  }
+
+  function selectLogoVariant(v) {
+    applyAppLogo(v);
+    saveState();
+    openSettings();
+  }
+
+  // --- NAVIGATION ---
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    const targetPage = document.getElementById("page-" + tabName);
+    if (targetPage) targetPage.classList.add("active");
+    if (btn) btn.classList.add("active");
+
+    if (tabName === "read") renderReadList();
+    if (tabName === "review") renderReviewTab();
+    if (tabName === "vault") renderVault();
+    if (tabName === "progress") renderProgressTab();
+  }
+
+  // --- LEVEL LOGIC ---
+  function getNextLevel(lvl) {
+    if (lvl === "A1") return "A2";
+    if (lvl === "A2") return "B1";
+    return null;
+  }
+
+  function calcLevelMetrics(lvl) {
+    const wordsOfLvl = Object.values(state.vault).filter(w => w.level === lvl);
+    const masteredCount = wordsOfLvl.filter(w => w.interval >= 3).length;
+    const targetWords = 8;
+
+    const readsOfLvl = state.readHistory.filter(r => r.level === lvl);
+    const recentReads = readsOfLvl.slice(-5);
+    const avgClickPct = recentReads.length
+      ? Number((recentReads.reduce((acc, r) => acc + r.clickPct, 0) / recentReads.length).toFixed(1))
+      : null;
+
+    const targetTexts = 4;
+
+    const pWords = Math.min(100, Math.round((masteredCount / targetWords) * 100));
+    const pClean = avgClickPct === null ? 0 : (avgClickPct <= 3.0 ? 100 : Math.max(0, Math.round((10 - avgClickPct) / 7 * 100)));
+    const pTexts = Math.min(100, Math.round((readsOfLvl.length / targetTexts) * 100));
+
+    const totalPct = Math.round((pWords + pClean + pTexts) / 3);
+    const readyForExam = pWords >= 100 && avgClickPct !== null && avgClickPct <= 3.0 && pTexts >= 100;
+
+    return { masteredCount, targetWords, avgClickPct, readsCount: readsOfLvl.length, targetTexts, pWords, pClean, pTexts, totalPct, readyForExam };
+  }
+
+  // --- READ TAB & REFRESH 3 TEXTS ---
+  function getActiveBatchTexts() {
+    const pool = TEXT_BANK[state.level] || TEXT_BANK.A1;
+    if (state.customBatch && Array.isArray(state.customBatch) && state.customBatch.length === 3 && state.customBatch[0].level === state.level) {
+      return state.customBatch;
+    }
+    const res = [];
+    for (let i = 0; i < 3; i++) {
+      res.push(pool[(state.batchOffset + i) % pool.length]);
+    }
+    return res;
+  }
+
+  async function refreshDailyTexts() {
+    const btn = document.getElementById("btn-refresh-texts");
+    btn.textContent = "⏳ Оновлення...";
+    btn.disabled = true;
+
+    if (state.apiKey && state.apiKey.trim().length > 10) {
+      try {
+        const dueWords = Object.values(state.vault)
+          .filter(w => w.interval <= 3)
+          .slice(0, 6)
+          .map(w => w.word)
+          .join(", ");
+
+        const prompt = "Generate 3 short engaging texts (2 paragraphs each) in English for CEFR level " + state.level + ". Topics: psychology, business, habits, technology. " + (dueWords ? "Naturally include these words: " + dueWords + ". " : "") + "Return ONLY valid JSON array: [{\"title\":\"...\",\"topic\":\"...\",\"paragraphs\":[\"p1\",\"p2\"]}]";
+
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(state.apiKey.trim()), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length >= 3) {
+          state.customBatch = parsed.slice(0, 3).map((t, idx) => ({
+            id: "ai_" + Date.now() + "_" + idx,
+            level: state.level,
+            topic: t.topic || "AI Topic",
+            title: t.title,
+            paragraphs: t.paragraphs
+          }));
+          saveState();
+          renderReadList();
+          btn.textContent = "↻ Оновити 3 тексти";
+          btn.disabled = false;
+          return;
+        }
+      } catch (e) {
+        console.warn("AI fallback to local bank", e);
+      }
+    }
+
+    state.customBatch = null;
+    const pool = TEXT_BANK[state.level] || TEXT_BANK.A1;
+    state.batchOffset = (state.batchOffset + 3) % pool.length;
+    saveState();
+    renderReadList();
+    btn.textContent = "↻ Оновити 3 тексти";
+    btn.disabled = false;
+  }
+
+  function renderReadList() {
+    document.getElementById("header-lvl").textContent = state.level;
+    const nextLvl = getNextLevel(state.level);
+    const m = calcLevelMetrics(state.level);
+
+    document.getElementById("banner-curr-lvl").textContent = state.level;
+    document.getElementById("banner-pct").textContent = nextLvl ? (m.totalPct + "% → 🔒 " + nextLvl) : "MAX LEVEL";
+    document.getElementById("banner-bar").style.width = m.totalPct + "%";
+
+    const batch = getActiveBatchTexts();
+    const readIds = new Set(state.readHistory.map(r => r.id));
+    const doneInBatch = batch.filter(t => readIds.has(t.id)).length;
+    document.getElementById("daily-counter").textContent = "Сьогодні: " + doneInBatch + " / 3";
+
+    const container = document.getElementById("texts-container");
+    container.innerHTML = "";
+
+    batch.forEach(t => {
+      const isDone = readIds.has(t.id);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.onclick = () => openReader(t);
+      card.innerHTML =
+        '<div class="card-meta">' +
+          '<span class="tag">' + t.topic + '</span>' +
+          '<span class="' + (isDone ? 'status-done' : '') + '">' + (isDone ? '✓ Прочитано' : 'Новий • 1 хв') + '</span>' +
+        '</div>' +
+        '<div class="card-title">' + t.title + '</div>' +
+        '<div class="card-preview">' + t.paragraphs[0] + '</div>';
+      container.appendChild(card);
+    });
+  }
+
+  // --- READER & TOKENIZER ---
+  function openReader(textObj) {
+    activeText = textObj;
+    clickedInSession = new Set();
+    document.getElementById("list-view").style.display = "none";
+    document.getElementById("reader-view").classList.add("active");
+
+    document.getElementById("r-topic").textContent = textObj.topic;
+    document.getElementById("r-lvl").textContent = textObj.level;
+    document.getElementById("r-title").textContent = textObj.title;
+
+    const bodyEl = document.getElementById("r-body");
+    bodyEl.innerHTML = "";
+
+    textObj.paragraphs.forEach(pText => {
+      const p = document.createElement("p");
+      const tokens = pText.split(/(\s+|[.,!?;:"()—])/);
+      tokens.forEach(tok => {
+        if (/^[a-zA-Z'-]+$/.test(tok)) {
+          const clean = tok.toLowerCase();
+          const span = document.createElement("span");
+          span.className = "word-token";
+          if (state.vault[clean]) span.classList.add("learning");
+          span.textContent = tok;
+          span.onclick = () => handleWordTap(clean, pText, span);
+          p.appendChild(span);
+        } else {
+          p.appendChild(document.createTextNode(tok));
+        }
+      });
+      bodyEl.appendChild(p);
+    });
+  }
+
+  function closeReader() {
+    document.getElementById("reader-view").classList.remove("active");
+    document.getElementById("list-view").style.display = "block";
+    renderReadList();
+  }
+
+  async function handleWordTap(cleanWord, sentenceContext, spanEl) {
+    if (spanEl) {
+      spanEl.classList.add("clicked-now");
+      clickedInSession.add(cleanWord);
+    }
+
+    const entry = await lookupWordData(cleanWord, sentenceContext);
+
+    if (!state.vault[cleanWord]) {
+      state.vault[cleanWord] = {
+        word: cleanWord,
+        ua: entry.ua,
+        ctx: entry.ctx,
+        cols: entry.cols || [],
+        level: activeText ? activeText.level : state.level,
+        interval: 1,
+        reps: 0,
+        lapses: 1,
+        nextReview: Date.now() + 86400000,
+        example: sentenceContext
+      };
+    } else {
+      state.vault[cleanWord].ua = entry.ua;
+      state.vault[cleanWord].interval = 1;
+      state.vault[cleanWord].lapses = (state.vault[cleanWord].lapses || 0) + 1;
+      state.vault[cleanWord].nextReview = Date.now() + 86400000;
+    }
+    saveState();
+
+    openBottomSheet(cleanWord, entry);
+  }
+
+  async function lookupWordData(word, contextSentence) {
+    if (DICT_DB[word]) {
+      return {
+        ua: DICT_DB[word].ua,
+        ctx: contextSentence ? ("У реченні: \"" + contextSentence + "\"\n" + DICT_DB[word].ctx) : DICT_DB[word].ctx,
+        cols: DICT_DB[word].cols || []
+      };
+    }
+    if (state.vault[word] && state.vault[word].ua && state.vault[word].ua !== "переклад недоступний офлайн") {
+      return state.vault[word];
+    }
+
+    try {
+      const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|uk");
+      const d = await r.json();
+      const rawTrans = d && d.responseData && d.responseData.translatedText ? d.responseData.translatedText.trim() : "";
+      const validTrans = (rawTrans && rawTrans.toLowerCase() !== word.toLowerCase()) ? rawTrans.toLowerCase() : ("переклад: " + word);
+      return {
+        ua: validTrans,
+        ctx: contextSentence ? ("У контексті: \"" + contextSentence + "\"") : "Базове значення слова в тексті.",
+        cols: []
+      };
+    } catch (e) {
+      return {
+        ua: "слово: " + word,
+        ctx: contextSentence || "Базове значення слова в тексті.",
+        cols: []
+      };
+    }
+  }
+
+  function finishReading() {
+    if (!activeText) return;
+    const totalWords = activeText.paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
+    const clickPct = Number(((clickedInSession.size / Math.max(1, totalWords)) * 100).toFixed(1));
+
+    const textWords = new Set(
+      activeText.paragraphs.join(" ").toLowerCase().match(/[a-z'-]+/g) || []
+    );
+    textWords.forEach(w => {
+      if (state.vault[w] && !clickedInSession.has(w)) {
+        state.vault[w].reps = (state.vault[w].reps || 0) + 1;
+        state.vault[w].interval = state.vault[w].interval === 1 ? 3 : Math.round(state.vault[w].interval * 2.3);
+        state.vault[w].nextReview = Date.now() + state.vault[w].interval * 86400000;
+      }
+    });
+
+    state.readHistory = state.readHistory.filter(r => r.id !== activeText.id);
+    state.readHistory.push({
+      id: activeText.id,
+      level: activeText.level,
+      clickPct: clickPct,
+      date: todayStr()
+    });
+
+    const tDay = todayStr();
+    state.dailyActivity[tDay] = (state.dailyActivity[tDay] || 0) + 1;
+
+    saveState();
+    closeReader();
+  }
+
+  // --- BOTTOM SHEET ---
+  function openBottomSheet(word, data) {
+    currentSheetWord = word;
+    document.getElementById("sh-word").textContent = word;
+    const safeUa = (data && data.ua && String(data.ua).trim()) ? String(data.ua).trim() : (DICT_DB[word] ? DICT_DB[word].ua : word);
+    document.getElementById("sh-trans").textContent = safeUa;
+    document.getElementById("sh-context").textContent = (data && data.ctx) ? data.ctx : "Контекстне значення слова.";
+
+    const colWrap = document.getElementById("sh-collocations-wrap");
+    const colBox = document.getElementById("sh-collocations");
+    colBox.innerHTML = "";
+    const cols = (data && Array.isArray(data.cols)) ? data.cols.filter(c => c && c.p && c.u) : [];
+
+    if (cols.length === 0) {
+      colWrap.style.display = "none";
+    } else {
+      colWrap.style.display = "block";
+      cols.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "collocation-item";
+        div.innerHTML = '<div class="collocation-phrase">' + c.p + '</div><div class="collocation-ua">' + c.u + '</div>';
+        colBox.appendChild(div);
+      });
+    }
+
+    document.getElementById("sheet-backdrop").classList.add("open");
+    document.getElementById("bottom-sheet").classList.add("open");
+  }
+
+  function closeSheet() {
+    document.getElementById("sheet-backdrop").classList.remove("open");
+    document.getElementById("bottom-sheet").classList.remove("open");
+  }
+
+  function speakWord() {
+    if (!currentSheetWord || !("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(currentSheetWord);
+    u.lang = "en-US";
+    speechSynthesis.speak(u);
+  }
+
+  function speakFullText() {
+    if (!activeText || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(activeText.paragraphs.join(" "));
+    u.lang = "en-US";
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  }
+
+  // --- REVIEW TAB (ULTRA-CLEAN: WORD -> TAP -> BOLD UA TRANSLATION ONLY) ---
+  let reviewQueue = [];
+  let revIndex = 0;
+  let revRemembered = 0;
+
+  function getReviewQueue() {
+    return Object.values(state.vault)
+      .sort((a, b) => ((b.lapses || 0) - (a.lapses || 0)) || ((a.interval || 1) - (b.interval || 1)))
+      .slice(0, 10);
+  }
+
+  function updateBadges() {
+    const q = getReviewQueue();
+    const badge = document.getElementById("nav-rev-badge");
+    if (!badge) return;
+    if (q.length > 0) {
+      badge.style.display = "inline-block";
+      badge.textContent = q.length;
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function renderReviewTab() {
+    reviewQueue = getReviewQueue();
+    revIndex = 0;
+    revRemembered = 0;
+    renderReviewCard();
+  }
+
+  function renderReviewCard() {
+    const area = document.getElementById("review-area");
+    const counter = document.getElementById("rev-counter");
+
+    if (reviewQueue.length === 0) {
+      counter.textContent = "0 / 0";
+      area.innerHTML = '<div class="stat-box" style="text-align:center; padding:32px 16px; color:var(--muted);">Поки що немає слів для повторення. Почитай тексти та натискай на незнайомі слова.</div>';
+      return;
+    }
+
+    if (revIndex >= reviewQueue.length) {
+      counter.textContent = reviewQueue.length + " / " + reviewQueue.length;
+      area.innerHTML =
+        '<div class="stat-box" style="text-align:center; padding:28px 16px;">' +
+          '<div style="font-size:22px; font-weight:800; margin-bottom:8px;">Сесію завершено</div>' +
+          '<div style="color:var(--muted); margin-bottom:18px;">Згадано: <strong style="color:#fff;">' + revRemembered + ' з ' + reviewQueue.length + '</strong> слів</div>' +
+          '<button class="btn-primary" onclick="renderReviewTab()">Повторити ще раз</button>' +
+        '</div>';
+      return;
+    }
+
+    const item = reviewQueue[revIndex];
+    const safeUa = (item.ua && String(item.ua).trim()) ? item.ua : (DICT_DB[item.word] ? DICT_DB[item.word].ua : item.word);
+    counter.textContent = (revIndex + 1) + " / " + reviewQueue.length;
+
+    area.innerHTML =
+      '<div class="flashcard" onclick="document.getElementById(\'fc-ans\').classList.add(\'visible\')">' +
+        '<div class="flashcard-word">' + item.word + '</div>' +
+        '<div class="flashcard-hint">Натисни на слово, щоб побачити переклад</div>' +
+        '<div class="flashcard-answer" id="fc-ans">' +
+          '<div class="flashcard-answer-ua">' + safeUa + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="review-actions">' +
+        '<button class="btn-outline" onclick="answerReview(false)">Не згадав</button>' +
+        '<button class="btn-primary" style="margin-top:0;" onclick="answerReview(true)">Згадав</button>' +
+      '</div>';
+  }
+
+  function answerReview(ok) {
+    const item = reviewQueue[revIndex];
+    if (ok) {
+      revRemembered++;
+      state.vault[item.word].interval = item.interval === 1 ? 3 : Math.round(item.interval * 2.2);
+      state.vault[item.word].reps = (state.vault[item.word].reps || 0) + 1;
+    } else {
+      state.vault[item.word].interval = 1;
+      state.vault[item.word].lapses = (state.vault[item.word].lapses || 0) + 1;
+    }
+    const tDay = todayStr();
+    state.dailyActivity[tDay] = (state.dailyActivity[tDay] || 0) + 1;
+    saveState();
+    revIndex++;
+    renderReviewCard();
+  }
+
+  // --- VAULT TAB (COMPACT: WORD + TRANSLATION ONLY) ---
+  function renderVault() {
+    const q = (document.getElementById("vault-search").value || "").toLowerCase().trim();
+    const all = Object.values(state.vault).filter(w =>
+      w.word.includes(q) || (w.ua && w.ua.toLowerCase().includes(q))
+    );
+    document.getElementById("vault-total").textContent = all.length;
+
+    const list = document.getElementById("vault-list");
+    list.innerHTML = "";
+
+    if (all.length === 0) {
+      list.innerHTML = '<div style="text-align:center; color:var(--muted); padding:24px;">Словник порожній</div>';
+      return;
+    }
+
+    all.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "vault-row";
+      row.onclick = () => openBottomSheet(item.word, item);
+      row.innerHTML =
+        '<span class="vault-row-word">' + item.word + '</span>' +
+        '<span class="vault-row-trans">' + item.ua + '</span>';
+      list.appendChild(row);
+    });
+  }
+
+  // --- PROGRESS TAB ---
+  function setChartLevel(lvl, btn) {
+    chartLevel = lvl;
+    document.querySelectorAll(".tab-mini").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderClickChart();
+  }
+
+  function renderProgressTab() {
+    ["A1", "A2", "B1"].forEach(l => {
+      const el = document.getElementById("rm-" + l);
+      const unlocked = state.unlockedLevels.includes(l);
+      el.textContent = unlocked ? l : ("🔒 " + l);
+      el.classList.toggle("active", state.level === l);
+    });
+
+    const m = calcLevelMetrics(state.level);
+    document.getElementById("cond-words-txt").textContent = m.masteredCount + " / " + m.targetWords;
+    document.getElementById("cond-words-bar").style.width = m.pWords + "%";
+
+    document.getElementById("cond-clean-txt").textContent = m.avgClickPct === null ? "Немає даних" : (m.avgClickPct + "%");
+    document.getElementById("cond-clean-bar").style.width = m.pClean + "%";
+
+    document.getElementById("cond-texts-txt").textContent = m.readsCount + " / " + m.targetTexts;
+    document.getElementById("cond-texts-bar").style.width = m.pTexts + "%";
+
+    const examBtn = document.getElementById("btn-level-exam");
+    const nextLvl = getNextLevel(state.level);
+    if (m.readyForExam && nextLvl) {
+      examBtn.style.display = "block";
+      examBtn.textContent = "Пройти іспит на рівень " + nextLvl;
+    } else {
+      examBtn.style.display = "none";
+    }
+
+    chartLevel = state.level;
+    renderClickChart();
+
+    const leechBox = document.getElementById("leeches-container");
+    const leeches = Object.values(state.vault)
+      .sort((a, b) => (b.lapses || 0) - (a.lapses || 0))
+      .slice(0, 6);
+
+    leechBox.innerHTML = "";
+    if (leeches.length === 0) {
+      leechBox.innerHTML = '<span style="color:var(--muted); font-size:13px;">Поки немає складних слів</span>';
+    } else {
+      leeches.forEach(w => {
+        const chip = document.createElement("span");
+        chip.className = "leech-chip";
+        chip.textContent = w.word;
+        chip.onclick = () => openBottomSheet(w.word, w);
+        leechBox.appendChild(chip);
+      });
+    }
+
+    const hm = document.getElementById("heatmap-grid");
+    hm.innerHTML = "";
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().split("T")[0];
+      const cnt = state.dailyActivity[d] || 0;
+      const cell = document.createElement("div");
+      cell.className = "hm-cell" + (cnt >= 3 ? " l2" : cnt > 0 ? " l1" : "");
+      hm.appendChild(cell);
+    }
+    document.getElementById("streak-val").textContent = computeStreak();
+  }
+
+  function renderClickChart() {
+    const box = document.getElementById("chart-container");
+    const pts = state.readHistory.filter(r => r.level === chartLevel).slice(-10);
+
+    if (pts.length < 2) {
+      box.innerHTML = "Прочитай мінімум 2 тексти рівня " + chartLevel + ", щоб побачити графік падіння % кліків";
+      return;
+    }
+
+    const w = 300, h = 90, pad = 12;
+    const maxVal = Math.max(15, ...pts.map(p => p.clickPct));
+    const coords = pts.map((p, idx) => {
+      const x = pad + (idx / (pts.length - 1)) * (w - pad * 2);
+      const y = h - pad - (p.clickPct / maxVal) * (h - pad * 2);
+      return x + "," + y;
+    });
+
+    box.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:100%;">' +
+        '<polyline fill="none" stroke="#FFFFFF" stroke-width="2.5" points="' + coords.join(" ") + '" />' +
+        coords.map((c, i) => {
+          const parts = c.split(",");
+          return '<circle cx="' + parts[0] + '" cy="' + parts[1] + '" r="3.5" fill="#FFFFFF" />' +
+                 '<text x="' + parts[0] + '" y="' + (Number(parts[1]) - 6) + '" fill="#8E8E93" font-size="9" text-anchor="middle">' + pts[i].clickPct + '%</text>';
+        }).join("") +
+      '</svg>';
+  }
+
+  // --- LEVEL EXAM ---
+  function startLevelExam() {
+    const nextLvl = getNextLevel(state.level);
+    if (!nextLvl) return;
+    const pool = Object.values(state.vault).filter(w => w.level === state.level).slice(0, 3);
+    if (pool.length === 0) return;
+
+    const modal = document.getElementById("modal-box");
+    const content = document.getElementById("modal-content");
+    modal.classList.add("open");
+
+    content.innerHTML =
+      '<div style="font-size:18px; font-weight:800; margin-bottom:10px;">Іспит на рівень ' + nextLvl + '</div>' +
+      '<div style="font-size:13px; color:var(--muted); margin-bottom:14px;">Введи переклад українською для закріплення:</div>' +
+      pool.map((w, i) =>
+        '<div style="margin-bottom:10px;">' +
+          '<div style="font-weight:700; margin-bottom:4px;">' + (i + 1) + '. ' + w.word + '</div>' +
+          '<input type="text" class="search-input" id="ex-ans-' + i + '" placeholder="Переклад..." style="margin-bottom:0;" />' +
+        '</div>'
+      ).join("") +
+      '<button class="btn-primary" onclick="submitExam(\'' + nextLvl + '\')">Підтвердити</button>' +
+      '<button class="btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal()">Скасувати</button>';
+  }
+
+  function submitExam(nextLvl) {
+    state.level = nextLvl;
+    if (!state.unlockedLevels.includes(nextLvl)) state.unlockedLevels.push(nextLvl);
+    state.batchOffset = 0;
+    state.customBatch = null;
+    saveState();
+    closeModal();
+    renderProgressTab();
+    renderReadList();
+  }
+
+  // --- SETTINGS & LOGO PICKER ---
+  function openSettings() {
+    const modal = document.getElementById("modal-box");
+    const content = document.getElementById("modal-content");
+    modal.classList.add("open");
+    const currLogo = state.logoVariant || 3;
+    const logos = [
+      { id: 1, name: "1. Монограма C.", url: generateLogoDataURL(1) },
+      { id: 2, name: "2. CONTEXT", url: generateLogoDataURL(2) },
+      { id: 3, name: "3. Знак CX", url: generateLogoDataURL(3) }
+    ];
+
+    content.innerHTML =
+      '<div style="font-size:18px; font-weight:800; margin-bottom:12px;">Налаштування</div>' +
+      '<div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Логотип програми (для екрана телефону):</div>' +
+      '<div class="logo-grid">' +
+        logos.map(l =>
+          '<div class="logo-option ' + (currLogo === l.id ? 'selected' : '') + '" onclick="selectLogoVariant(' + l.id + ')">' +
+            '<img src="' + l.url + '" alt="' + l.name + '" />' +
+            '<span>' + l.name + '</span>' +
+          '</div>'
+        ).join("") +
+      '</div>' +
+      '<div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Gemini API Key (для нескінченної генерації текстів):</div>' +
+      '<input type="password" class="search-input" id="inp-api-key" value="' + (state.apiKey || '') + '" placeholder="AIzaSy..." />' +
+      '<button class="btn-primary" onclick="saveSettings()">Зберегти</button>' +
+      '<button class="btn-outline" style="width:100%; margin-top:8px; color:var(--danger);" onclick="resetAllData()">Скинути прогрес</button>' +
+      '<button class="btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal()">Закрити</button>';
+  }
+
+  function saveSettings() {
+    state.apiKey = document.getElementById("inp-api-key").value.trim();
+    saveState();
+    closeModal();
+  }
+
+  function resetAllData() {
+    try {
+      localStorage.removeItem("context_app_v2");
+    } catch (e) {}
+    location.reload();
+  }
+
+  function closeModal() {
+    document.getElementById("modal-box").classList.remove("open");
+  }
+
+  // --- SAFE BOOTSTRAP ---
+  try {
+    applyAppLogo(state.logoVariant || 3);
+    renderReadList();
+    updateBadges();
+    updateStreakUI();
+  } catch (bootErr) {
+    console.error("Bootstrap error:", bootErr);
+  }
+</script>
+</body>
+</html>
